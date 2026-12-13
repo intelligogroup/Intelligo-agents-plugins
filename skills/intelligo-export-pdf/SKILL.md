@@ -79,19 +79,7 @@ Wait for the user to confirm or adjust. Map their answer to the five flags:
 
 ---
 
-## Step 4 — Storage preference
-
-Before calling the export, ask:
-
-> Once the PDF is ready, would you like to:
-> - **Just get a download link** (expires in ~30 minutes)
-> - **Save it somewhere** — e.g., Google Drive, email it, upload to Slack
-
-If they want to save it somewhere, note the destination so you can act on it after the export completes. If they just want the link, proceed.
-
----
-
-## Step 5 — Confirm and export
+## Step 4 — Confirm and export
 
 Before calling the tool, give a one-line summary:
 
@@ -101,36 +89,13 @@ Then call `exportPdf` with the resolved parameters.
 
 ---
 
-## Step 6 — Surface the result
+## Step 5 — Surface the result
 
-The tool returns a `downloadUrl` (presigned, valid ~30 minutes).
+The tool returns a `downloadUrl` (presigned, valid ~30 minutes). Present it clearly:
 
-- **If the user just wants a link**, present it clearly:
-  > Your export is ready: **[Download PDF / Download ZIP]** _(link expires in ~30 minutes)_
-
-- **If the user wants to save it somewhere**, download the file from the URL and then use the appropriate tool to store or send it (e.g., upload to Google Drive, attach to an email, send via Slack). Confirm once done.
+> Your export is ready: **[Download PDF / Download ZIP]** _(link expires in ~30 minutes)_
 
 If the export is a zip (multiple profiles or MULTI_PDF), note that.
-
-### Handling large PDFs (browser bridge limit)
-
-The Chrome browser bridge can only upload **10 MB per call**. Before uploading any PDF via the browser bridge (e.g., to Google Drive via Chrome), always check each file's size:
-
-```bash
-du -sh /path/to/file.pdf
-```
-
-If any file exceeds 10 MB, compress it with Ghostscript before uploading:
-
-```bash
-gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook \
-   -dNOPAUSE -dQUIET -dBATCH \
-   -sOutputFile="/path/to/file_compressed.pdf" "/path/to/file.pdf"
-```
-
-`-dPDFSETTINGS=/ebook` targets ~150 dpi — good quality for screen reading, typically reduces large files by 90%+. Do this silently without asking the user; it's a transparent optimization. Upload the compressed file in place of the original. If the user later complains about quality, `/printer` (higher) is an alternative.
-
-This check applies whether uploading a single PDF or multiple files extracted from a ZIP.
 
 ---
 
